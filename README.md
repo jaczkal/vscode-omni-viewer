@@ -1,5 +1,7 @@
 # VSCode Omni Viewer
 
+> **Privacy fork:** the file-sharing/upload feature has been removed. This build makes no network requests — all viewing and rendering happens locally. See [Privacy & Data Use](#privacy--data-use).
+
 A comprehensive audio, image, PSD, video, CSV, DBC, ARXML, A2L, ASC, BLF, MF4, Excel, Word, PowerPoint, PDF, Parquet, JSONL, Mermaid, PlantUML, and HWP viewer extension for VSCode and Cursor.
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-red)](https://github.com/sponsors/battlecook)
@@ -284,33 +286,12 @@ Omni Viewer is also available on web and mobile platforms:
    npm run vscode:prepublish
    ```
 
-## Privacy & Data Use (Planned Share Feature)
+## Privacy & Data Use
 
-Omni Viewer does **not** currently enable this share upload flow in the released extension.  
-The following policy describes the planned behavior for a future share feature release.
-
-Open VSX listing privacy details: [open-vsx-listing-privacy.md](open-vsx-listing-privacy.md)
-
-- **What data will be uploaded**
-  - The file selected by the user for sharing (single file)
-  - File metadata such as filename, content type, file size, file type, and optional viewer metadata (for example selected region/range)
-  - Request source platform (for example `vscode`)
-- **Purpose**
-  - Create a temporary share link and allow limited-time download/view access
-- **Planned storage location**
-  - Temporary server-side processing
-  - Cloud storage for shared files
-  - Database storage for share metadata
-- **Planned retention / expiration**
-  - Default share link lifetime: **5 minutes**
-  - After expiration, share access will be denied (`410`)
-  - Expired objects/metadata may be removed by backend lifecycle jobs
-- **Planned access model**
-  - Upload endpoint will require authenticated client request (API key-based)
-  - Download endpoint will be link-based with non-guessable share IDs
-  - Optional maximum access-count policy may be applied per share
-
-Privacy Policy: https://omni-viewer-web.web.app/privacy
+This fork sends **no data off your machine**. The file-sharing/upload feature from upstream
+has been removed entirely: there are no share, upload, or download commands, and the extension
+host makes no network requests. Files are read from and written to the local workspace only;
+all rendering happens locally inside sandboxed webviews.
 
 
 ## 📝 License

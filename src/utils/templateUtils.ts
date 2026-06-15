@@ -28,7 +28,7 @@ export class TemplateUtils {
                 template = template.split(placeholder).join(safeValue);
             }
 
-            template = this.injectOmniShareAssets(template);
+            template = this.injectVsCodeApiShim(template);
 
             return template;
         } catch (error) {
@@ -36,40 +36,6 @@ export class TemplateUtils {
             throw new Error(`Failed to load template: ${templateName}`);
         }
     }
-
-    private static readonly OMNI_SHARE_BUTTONS_HTML = `<div class="omni-header-actions">
-    <button type="button" class="omni-header-action-btn" data-omni-action="share" title="Share with Omni Viewer. Shared data is stored on the server for 5 minutes only, then discarded." aria-label="Share with Omni Viewer. Shared data is stored on the server for 5 minutes only, then discarded.">Share</button>
-    <button type="button" class="omni-header-action-btn" data-omni-action="open-shared-link" title="Open shared link" aria-label="Open shared link">Open Link</button>
-</div>`;
-
-    private static readonly OMNI_SHARE_STYLE = `<style>
-.omni-header-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-.omni-header-action-btn {
-    appearance: none;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: var(--vscode-button-secondaryBackground, #3a3d41);
-    color: var(--vscode-button-secondaryForeground, var(--vscode-foreground, #d4d4d4));
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 12px;
-    line-height: 1;
-    padding: 6px 10px;
-    transition: background 140ms ease;
-    white-space: nowrap;
-}
-.omni-header-action-btn:hover {
-    background: var(--vscode-button-secondaryHoverBackground, #45494e);
-}
-.omni-header-action-btn:active {
-    transform: translateY(1px);
-}
-</style>`;
 
     private static readonly OMNI_VSCODE_MEMOIZE_SCRIPT = `<script>
 (function () {
@@ -93,62 +59,15 @@ export class TemplateUtils {
 })();
 </script>`;
 
-    private static readonly OMNI_SHARE_WIRE_SCRIPT = `<script>
-(function () {
-    function getApi() {
-        if (typeof window === 'undefined') return null;
-        if (window.__omniVsCode__) return window.__omniVsCode__;
-        if (typeof acquireVsCodeApi === 'function') {
-            try {
-                window.__omniVsCode__ = acquireVsCodeApi();
-                return window.__omniVsCode__;
-            } catch (e) { return null; }
-        }
-        return null;
-    }
-    function bind() {
-        var api = getApi();
-        if (!api) return;
-        document.querySelectorAll('[data-omni-action="share"]').forEach(function (el) {
-            el.addEventListener('click', function () { api.postMessage({ type: 'omniViewerShare' }); });
-        });
-        document.querySelectorAll('[data-omni-action="open-shared-link"]').forEach(function (el) {
-            el.addEventListener('click', function () { api.postMessage({ type: 'omniViewerOpenSharedLink' }); });
-        });
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bind);
-    } else {
-        bind();
-    }
-})();
-</script>`;
-
-    private static injectOmniShareAssets(html: string): string {
-        html = html.split('{{omniShareButtons}}').join(this.OMNI_SHARE_BUTTONS_HTML);
-
-        if (html.includes('</head>')) {
-            html = html.replace('</head>', `${this.OMNI_SHARE_STYLE}\n</head>`);
-        } else {
-            html = this.OMNI_SHARE_STYLE + html;
-        }
-
+    private static injectVsCodeApiShim(html: string): string {
         const firstScriptMatch = /<script\b/.exec(html);
         if (firstScriptMatch && firstScriptMatch.index !== undefined) {
-            html = html.slice(0, firstScriptMatch.index) + this.OMNI_VSCODE_MEMOIZE_SCRIPT + '\n' + html.slice(firstScriptMatch.index);
-        } else if (html.includes('</body>')) {
-            html = html.replace('</body>', `${this.OMNI_VSCODE_MEMOIZE_SCRIPT}\n</body>`);
-        } else {
-            html += this.OMNI_VSCODE_MEMOIZE_SCRIPT;
+            return html.slice(0, firstScriptMatch.index) + this.OMNI_VSCODE_MEMOIZE_SCRIPT + '\n' + html.slice(firstScriptMatch.index);
         }
-
         if (html.includes('</body>')) {
-            html = html.replace('</body>', `${this.OMNI_SHARE_WIRE_SCRIPT}\n</body>`);
-        } else {
-            html += this.OMNI_SHARE_WIRE_SCRIPT;
+            return html.replace('</body>', `${this.OMNI_VSCODE_MEMOIZE_SCRIPT}\n</body>`);
         }
-
-        return html;
+        return html + this.OMNI_VSCODE_MEMOIZE_SCRIPT;
     }
 
     private static async inlineExternalFiles(

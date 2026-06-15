@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] - privacy fork
+
+### Removed
+- Removed the file-sharing feature entirely: the `Share with Omni Viewer` and `Open Shared Link` commands, their editor-title and explorer-context menu entries, the in-viewer Share/Open Link buttons, and the webview share message handling
+- Removed `src/shareCommand.ts` and the upload/download network code that talked to the remote share backend; the extension host no longer makes any network requests
+- Removed the share-related privacy documentation that described the upstream upload flow
+
+### Changed
+- Pinned `puml-canvas-js` to `0.3.0` (identical public API to `0.5.0`) to satisfy the local dependency release-age policy
+
 ## [0.30.0] - 2026-06-09
 
 ### Added
