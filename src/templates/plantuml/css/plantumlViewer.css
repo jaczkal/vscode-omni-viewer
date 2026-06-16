@@ -18,7 +18,6 @@ body {
 .viewer-header,
 .toolbar,
 .toolbar-group,
-.omni-header-actions,
 .panel-header {
     display: flex;
     align-items: center;
@@ -120,34 +119,6 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-}
-
-.omni-header-actions {
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-.omni-header-action-btn {
-    appearance: none;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: var(--vscode-button-secondaryBackground, #3a3d41);
-    color: var(--vscode-button-secondaryForeground, var(--vscode-foreground, #d4d4d4));
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 12px;
-    line-height: 1;
-    padding: 6px 10px;
-    transition: background 140ms ease;
-    white-space: nowrap;
-}
-
-.omni-header-action-btn:hover {
-    background: var(--vscode-button-secondaryHoverBackground, #45494e);
-}
-
-.omni-header-action-btn:active {
-    transform: translateY(1px);
 }
 
 .workspace {
