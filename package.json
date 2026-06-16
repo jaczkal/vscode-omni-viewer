@@ -12,8 +12,10 @@
     "url": "https://github.com/sponsors/battlecook"
   },
   "license": "MIT",
+  "packageManager": "pnpm@10.33.0",
   "engines": {
-    "vscode": "^1.79.0"
+    "vscode": "^1.79.0",
+    "node": ">=20"
   },
   "categories": [
     "Other"
@@ -730,20 +732,21 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "preinstall": "npx only-allow pnpm",
+    "vscode:prepublish": "pnpm run compile",
     "build:wasm": "cd src/wasm && bash build.sh",
     "sync:rhwp": "node scripts/sync-rhwp-assets.js",
-    "compile": "npm run sync:rhwp && webpack --mode production",
-    "watch": "npm run sync:rhwp && webpack --mode development --watch",
-    "pretest": "npm run compile && npm run lint",
+    "compile": "pnpm run sync:rhwp && webpack --mode production",
+    "watch": "pnpm run sync:rhwp && webpack --mode development --watch",
+    "pretest": "pnpm run compile && pnpm run lint",
     "lint": "eslint src --ext ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "package": "vsce package",
-    "publish": "vsce publish",
+    "package": "vsce package --no-dependencies",
+    "publish": "vsce publish --no-dependencies",
     "publish:ovsx": "ovsx publish",
-    "postinstall": "npm run sync:rhwp"
+    "postinstall": "pnpm run sync:rhwp"
   },
   "devDependencies": {
     "@babel/core": "^7.23.0",
